@@ -32,7 +32,7 @@ fun StatusChip(status: Status, modifier: Modifier = Modifier) {
         Text(
             text = status.name,
             style = MaterialTheme.typography.labelLarge,
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
         )
     }
 }
