@@ -22,9 +22,12 @@ import androidx.compose.ui.unit.dp
 import com.example.lab3.ui.components.KitButton
 import com.example.lab3.ui.components.KitButtonStyle
 import com.example.lab3.ui.components.KitCard
+import com.example.lab3.ui.components.KitSearchBar
 import com.example.lab3.ui.components.KitTextField
 import com.example.lab3.ui.components.Status
 import com.example.lab3.ui.components.StatusChip
+import com.example.lab3.ui.components.ThemePreviews
+import com.example.lab3.ui.theme.AppTheme
 
 @Composable
 fun ComponentShowcaseScreen(
@@ -35,6 +38,7 @@ fun ComponentShowcaseScreen(
     var name by rememberSaveable { mutableStateOf("") }
     var expanded by rememberSaveable { mutableStateOf(false) }
     var status by rememberSaveable { mutableStateOf(Status.Pending) }
+    var query by rememberSaveable { mutableStateOf("") }
     val dynamicSupported = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
 
     Scaffold(modifier = modifier) { padding ->
@@ -55,7 +59,7 @@ fun ComponentShowcaseScreen(
                     enabled = dynamicSupported
                 )
             }
-
+            KitSearchBar(value = query, onValueChange = { query = it })
             KitTextField(
                 value = name,
                 onValueChange = { name = it },
@@ -84,5 +88,13 @@ fun ComponentShowcaseScreen(
                 Text("Hello, ${name.ifBlank { "student" }}! This card reads only from MaterialTheme.")
             }
         }
+    }
+}
+
+@ThemePreviews
+@Composable
+private fun ComponentShowcaseScreenPreview() {
+    AppTheme(dynamicColor = false) {
+        ComponentShowcaseScreen(useDynamic = false, onDynamicChange = {})
     }
 }
