@@ -1,128 +1,75 @@
 package com.example.lab3.ui.components
 
-import android.content.res.Configuration
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.material3.ElevatedCard
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.unit.dp
-import com.example.lab3.ui.theme.AppTheme
 
-@Preview(name = "Light", showBackground = true)
-@Preview(name = "Dark", uiMode = Configuration.UI_MODE_NIGHT_YES, showBackground = true)
-annotation class ThemePreviews
-
-@ThemePreviews
 @Composable
-private fun KitButtonPreview() {
-    AppTheme(dynamicColor = false) {
-        Surface {
+fun KitCard(
+    title: String,
+    expanded: Boolean,
+    onExpandedChange: (Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+    subtitle: String? = null,
+    trailing: (@Composable () -> Unit)? = null,
+    details: @Composable () -> Unit
+) {
+    val rotation by animateFloatAsState(if (expanded) 180f else 0f, label = "arrow")
+
+    ElevatedCard(modifier = modifier.fillMaxWidth()) {
+        Column(
+            Modifier
+                .clickable { onExpandedChange(!expanded) }
+                .padding(16.dp)
+        ) {
             Row(
-                modifier = Modifier.padding(16.dp),
+                verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                KitButton("Filled", onClick = {})
-                KitButton("Tonal", onClick = {}, style = KitButtonStyle.Tonal)
-                KitButton("Outlined", onClick = {}, style = KitButtonStyle.Outlined)
-            }
-        }
-    }
-}
-
-@ThemePreviews
-@Composable
-private fun KitTextFieldNormalPreview() {
-    AppTheme(dynamicColor = false) {
-        Surface {
-            Column(modifier = Modifier.padding(16.dp)) {
-                KitTextField(
-                    value = "Juan",
-                    onValueChange = {},
-                    label = "Name"
+                Column(Modifier.weight(1f)) {
+                    Text(text = title, style = MaterialTheme.typography.titleMedium)
+                    if (subtitle != null) {
+                        Text(
+                            text = subtitle,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+                trailing?.invoke()
+                Icon(
+                    Icons.Filled.ExpandMore,
+                    contentDescription = if (expanded) "Collapse" else "Expand",
+                    modifier = Modifier.rotate(rotation)
                 )
             }
-        }
-    }
-}
-
-@ThemePreviews
-@Composable
-private fun KitTextFieldErrorPreview() {
-    AppTheme(dynamicColor = false) {
-        Surface {
-            Column(modifier = Modifier.padding(16.dp)) {
-                KitTextField(
-                    value = "",
-                    onValueChange = {},
-                    label = "Name",
-                    errorMessage = "Name is required"
-                )
-            }
-        }
-    }
-}
-
-@ThemePreviews
-@Composable
-private fun StatusChipPreview() {
-    AppTheme(dynamicColor = false) {
-        Surface {
-            Row(
-                modifier = Modifier.padding(16.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            AnimatedVisibility(
+                visible = expanded,
+                enter = expandVertically() + fadeIn(),
+                exit = shrinkVertically() + fadeOut()
             ) {
-                StatusChip(Status.Pending)
-                StatusChip(Status.Active)
-                StatusChip(Status.Done)
-            }
-        }
-    }
-}
-
-@ThemePreviews
-@Composable
-private fun KitCardCollapsedPreview() {
-    AppTheme(dynamicColor = false) {
-        Surface {
-            Column(modifier = Modifier.padding(16.dp)) {
-                KitCard(
-                    title = "Design System Audit",
-                    subtitle = "Tap to inspect details",
-                    expanded = false,
-                    onExpandedChange = {},
-                    trailing = { StatusChip(Status.Pending) }
-                ) {
-                    Text("Hidden details", style = MaterialTheme.typography.bodyMedium)
-                }
-            }
-        }
-    }
-}
-
-@ThemePreviews
-@Composable
-private fun KitCardExpandedPreview() {
-    AppTheme(dynamicColor = false) {
-        Surface {
-            Column(modifier = Modifier.padding(16.dp)) {
-                KitCard(
-                    title = "Design System Audit",
-                    subtitle = "Light & dark schemes verified",
-                    expanded = true,
-                    onExpandedChange = {},
-                    trailing = { StatusChip(Status.Active) }
-                ) {
-                    Text(
-                        text = "All four reusable components follow MaterialTheme tokens without hardcoded colors.",
-                        style = MaterialTheme.typography.bodyMedium
-                    )
-                }
+                Column(Modifier.padding(top = 12.dp)) { details() }
             }
         }
     }
